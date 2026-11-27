@@ -65,6 +65,13 @@ export default function WatchPage() {
 
   useEffect(() => { load(id); }, [id, load]);
 
+  // "More Details" links here with #details; the target only exists after the fetch.
+  useEffect(() => {
+    if (!loading && content && window.location.hash === '#details') {
+      document.getElementById('details')?.scrollIntoView({ block: 'start' });
+    }
+  }, [loading, content]);
+
   // Countdown to next episode
   const handleEnded = () => {
     if (!nextEp) return;
@@ -99,8 +106,8 @@ export default function WatchPage() {
   // ── Loading state ─────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
-        <div className="w-12 h-12 border-2 border-[#E50914] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#080A0E] flex flex-col items-center justify-center gap-4">
+        <div className="w-12 h-12 border-2 border-[#F5AE19] border-t-transparent rounded-full animate-spin" />
         <p className="text-gray-500 text-sm">Loading…</p>
       </div>
     );
@@ -108,10 +115,10 @@ export default function WatchPage() {
 
   if (error || !content) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen bg-[#080A0E] flex flex-col items-center justify-center gap-4">
         <p className="text-8xl mb-2">😕</p>
         <p className="text-gray-400 text-lg">{error || 'Content not found.'}</p>
-        <Link href="/" className="flex items-center gap-2 text-[#E50914] hover:underline text-sm">
+        <Link href="/" className="flex items-center gap-2 text-[#F5AE19] hover:underline text-sm">
           <FiArrowLeft /> Back to Home
         </Link>
       </div>
@@ -119,7 +126,7 @@ export default function WatchPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-[#080A0E]">
       <Navbar />
 
       <div className="pt-20 max-w-7xl mx-auto px-4 md:px-8 pb-20">
@@ -162,7 +169,7 @@ export default function WatchPage() {
                   </button>
                   <Link
                     href={`/watch/${nextEp._id}`}
-                    className="flex items-center gap-1.5 bg-[#E50914] hover:bg-[#c40812] text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
+                    className="flex items-center gap-1.5 bg-[#F5AE19] hover:bg-[#D99A13] text-black px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
                   >
                     Play Now <FiChevronRight size={13} />
                   </Link>
@@ -171,10 +178,10 @@ export default function WatchPage() {
             )}
 
             {/* Content meta */}
-            <div className="mt-6 fade-up">
+            <div id="details" className="mt-6 fade-up scroll-mt-24">
               {/* Badges */}
               <div className="flex items-center gap-2 flex-wrap mb-2">
-                <span className="inline-flex items-center gap-1 text-xs text-[#E50914] border border-[#E50914]/40 px-2.5 py-0.5 rounded-full font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs text-[#F5AE19] border border-[#F5AE19]/40 px-2.5 py-0.5 rounded-full font-semibold">
                   {content.type === 'series' ? <FiTv size={11} /> : <FiFilm size={11} />}
                   {content.type === 'movie' ? 'Movie' : 'Series'}
                 </span>
@@ -233,7 +240,7 @@ export default function WatchPage() {
                         key={ep._id} href={`/watch/${ep._id}`}
                         className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
                           isCurrent
-                            ? 'bg-[#E50914]/15 border border-[#E50914]/30'
+                            ? 'bg-[#F5AE19]/15 border border-[#F5AE19]/30'
                             : 'glass hover:bg-white/8'
                         }`}
                       >
@@ -244,13 +251,13 @@ export default function WatchPage() {
                           onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
                         />
                         <div className="min-w-0">
-                          <p className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#E50914]' : 'text-white'}`}>
+                          <p className={`text-sm font-semibold truncate ${isCurrent ? 'text-[#F5AE19]' : 'text-white'}`}>
                             {ep.title}
                           </p>
                           <p className="text-gray-500 text-xs mt-0.5">S{ep.season} · E{ep.episode}</p>
                         </div>
                         {isCurrent && (
-                          <span className="ml-auto flex-shrink-0 text-[10px] text-[#E50914] font-bold uppercase tracking-wide">Playing</span>
+                          <span className="ml-auto flex-shrink-0 text-[10px] text-[#F5AE19] font-bold uppercase tracking-wide">Playing</span>
                         )}
                       </Link>
                     );
@@ -281,7 +288,7 @@ export default function WatchPage() {
                       onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
                     />
                     <div className="min-w-0 py-0.5">
-                      <p className="text-white text-xs font-semibold truncate group-hover:text-[#E50914] transition-colors">
+                      <p className="text-white text-xs font-semibold truncate group-hover:text-[#F5AE19] transition-colors">
                         {r.title}
                       </p>
                       <p className="text-gray-500 text-[11px] mt-0.5">{r.category}</p>

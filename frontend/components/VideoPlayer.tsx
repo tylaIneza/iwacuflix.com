@@ -32,7 +32,7 @@ function resolveUrl(raw: string, startTime = 0): Resolved {
   const vimeoId = !url.includes('player.vimeo.com') && url.match(/vimeo\.com\/(\d+)/)?.[1];
   if (vimeoId) {
     const t = startTime > 0 ? `#t=${Math.floor(startTime)}s` : '';
-    return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=E50914${t}` };
+    return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoId}?autoplay=1&color=F5AE19${t}` };
   }
   if (url.includes('player.vimeo.com')) return { kind: 'iframe', src: url };
 

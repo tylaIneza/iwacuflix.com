@@ -32,6 +32,12 @@ const Content = {
     }
 
     sql += ' ORDER BY createdAt DESC';
+    // Optional cap — omitted means "all rows" (original behaviour).
+    const limit = Number.parseInt(filter.limit, 10);
+    if (Number.isInteger(limit) && limit > 0) {
+      sql += ' LIMIT ?';
+      params.push(Math.min(limit, 200));
+    }
     const [rows] = await db.query(sql, params);
     return rows.map(toApi);
   },
