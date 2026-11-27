@@ -106,8 +106,8 @@ export default function UploadPage() {
   return (
     <div className="p-6 md:p-10 max-w-3xl">
       <div className="mb-8">
-        <h1 className="text-white text-2xl font-bold">Upload Content</h1>
-        <p className="text-gray-500 text-sm mt-1">Add a new movie or series episode</p>
+        <h1 className="section-title text-white text-4xl md:text-5xl">Upload Content</h1>
+        <p className="text-[#7d838f] text-sm mt-1">Add a new movie or series episode</p>
       </div>
 
       {success && (
@@ -199,7 +199,7 @@ export default function UploadPage() {
 
             {/* File upload */}
             <div
-              className="border border-dashed border-[#333] rounded-lg p-4 text-center cursor-pointer hover:border-[#E50914] transition-colors"
+              className="border border-dashed border-white/10 rounded-lg p-4 text-center cursor-pointer hover:border-[#F5AE19] transition-colors"
               onClick={() => fileRef.current?.click()}
             >
               <input
@@ -207,11 +207,11 @@ export default function UploadPage() {
                 onChange={(e) => { if (e.target.files?.[0]) handleThumbnailFile(e.target.files[0]); }}
               />
               {uploading ? (
-                <FiLoader className="animate-spin text-[#E50914] mx-auto mb-1" size={20} />
+                <FiLoader className="animate-spin text-[#F5AE19] mx-auto mb-1" size={20} />
               ) : (
-                <FiImage className="text-gray-600 mx-auto mb-1" size={20} />
+                <FiImage className="text-[#5d636e] mx-auto mb-1" size={20} />
               )}
-              <p className="text-gray-600 text-xs">
+              <p className="text-[#5d636e] text-xs">
                 {uploading ? 'Optimising & uploading…' : 'Click to upload an image'}
               </p>
               {!uploading && (
@@ -241,7 +241,7 @@ export default function UploadPage() {
             placeholder="https://iframe.cloudflarestream.com/… or video ID"
             required className={inputCls}
           />
-          <p className="text-gray-600 text-xs mt-1">
+          <p className="text-[#5d636e] text-xs mt-1">
             Supports Cloudflare Stream embed URLs, video IDs, or any direct MP4/HLS link.
           </p>
         </Field>
@@ -252,7 +252,7 @@ export default function UploadPage() {
             type="button"
             onClick={() => set('isPublished', !form.isPublished)}
             className={`relative w-11 h-6 rounded-full transition-colors ${
-              form.isPublished ? 'bg-[#E50914]' : 'bg-gray-700'
+              form.isPublished ? 'bg-[#F5AE19]' : 'bg-gray-700'
             }`}
           >
             <span
@@ -261,7 +261,7 @@ export default function UploadPage() {
               }`}
             />
           </button>
-          <span className="text-gray-400 text-sm">
+          <span className="text-[#A8ADB7] text-sm">
             {form.isPublished ? 'Published — visible to users' : 'Draft — hidden from users'}
           </span>
         </div>
@@ -270,13 +270,13 @@ export default function UploadPage() {
         <div className="flex gap-3 pt-2">
           <button
             type="submit" disabled={submitting}
-            className="flex items-center gap-2 bg-[#E50914] hover:bg-[#c40812] text-white font-semibold px-6 py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-[#F5AE19] hover:bg-[#D99A13] text-[#080A0E] font-semibold px-6 py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? <><FiLoader className="animate-spin" size={15} /> Saving…</> : <><FiUpload size={15} /> Save Content</>}
           </button>
           <button
             type="button" onClick={() => { setForm(defaultForm); setThumbPreview(''); setThumbInfo(null); setError(''); }}
-            className="px-6 py-2.5 rounded-lg border border-[#333] text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm"
+            className="px-6 py-2.5 rounded-lg border border-white/10 text-[#A8ADB7] hover:text-white hover:border-gray-500 transition-colors text-sm"
           >
             Clear
           </button>
@@ -289,12 +289,12 @@ export default function UploadPage() {
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-gray-400 text-xs uppercase tracking-wide block mb-1.5">
-        {label}{required && <span className="text-[#E50914] ml-0.5">*</span>}
+      <label className="text-[#A8ADB7] text-xs uppercase tracking-wide block mb-1.5">
+        {label}{required && <span className="text-[#F5AE19] ml-0.5">*</span>}
       </label>
       {children}
     </div>
   );
 }
 
-const inputCls = 'w-full bg-[#111] border border-[#2a2a2a] text-white rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#E50914] transition-colors placeholder-gray-600';
+const inputCls = 'w-full bg-[#11151C] border border-white/[0.08] text-white rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#F5AE19] transition-colors placeholder-[#5d636e]';
