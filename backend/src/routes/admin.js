@@ -3,6 +3,7 @@ const path    = require('path');
 const multer  = require('multer');
 const Content = require('../models/Content');
 const Message = require('../models/Message');
+const SiteSettings = require('../siteSettings');
 
 const router = express.Router();
 
@@ -156,6 +157,26 @@ router.delete('/messages/:id', async (req, res) => {
     res.json({ message: 'Deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ── Editable homepage text ─────────────────────────────────
+router.get('/settings', async (req, res) => {
+  res.json({
+    settings: await SiteSettings.getSiteSettings(),
+    defaults: SiteSettings.DEFAULT_SETTINGS,
+    limits:   SiteSettings.LIMITS,
+  });
+});
+
+router.put('/settings', async (req, res) => {
+  const { value, error } = SiteSettings.validateSettings(req.body);
+  if (error) return res.status(400).json({ message: error });
+  try {
+    res.json({ settings: await SiteSettings.saveSiteSettings(value) });
+  } catch (err) {
+    console.error('Settings save error:', err);
+    res.status(500).json({ message: 'Could not save settings' });
   }
 });
 

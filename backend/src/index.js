@@ -20,6 +20,10 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/api/auth',    authRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/contact', contactRoutes);
+// Public, read-only: editable homepage text (Admin → Homepage)
+app.get('/api/settings', async (req, res) => {
+  res.json(await require('./siteSettings').getSiteSettings());
+});
 app.use('/api/admin',   requireAuth, adminRoutes);
 app.get('/api/health',  (req, res) => res.json({ status: 'ok', service: 'Iwacuflix API (MySQL)' }));
 

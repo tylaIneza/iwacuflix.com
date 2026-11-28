@@ -86,3 +86,17 @@ export const adminSetMessageStatus = (token: string, id: string, status: 'read' 
 
 export const adminDeleteMessage = (token: string, id: string) =>
   adminApi(token).delete(`/api/admin/messages/${id}`).then((r) => r.data);
+
+// ── Admin: editable homepage text ────────────────────────────
+export interface SiteSettings { heroHeadline: string; heroIntro: string }
+export interface SiteSettingsResponse {
+  settings: SiteSettings;
+  defaults: SiteSettings;
+  limits: { heroHeadline: number; heroIntro: number };
+}
+
+export const adminFetchSettings = (token: string): Promise<SiteSettingsResponse> =>
+  adminApi(token).get('/api/admin/settings').then((r) => r.data);
+
+export const adminUpdateSettings = (token: string, data: SiteSettings): Promise<{ settings: SiteSettings }> =>
+  adminApi(token).put('/api/admin/settings', data).then((r) => r.data);
