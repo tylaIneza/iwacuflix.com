@@ -31,12 +31,15 @@ export const metadata: Metadata = {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 /** Headline text editable in Admin → Homepage. Falls back to the built-in text. */
-async function getHeroText(): Promise<{ headline?: string; intro?: string }> {
+async function getHeroText(): Promise<{
+  headline?: string; intro?: string;
+  africanMode?: 'auto' | 'categories' | 'hidden'; africanCategories?: string[];
+}> {
   try {
     const res = await fetch(`${API_URL}/api/settings`, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
     if (!res.ok) return {};
     const s = await res.json();
-    return { headline: s.heroHeadline, intro: s.heroIntro };
+    return { headline: s.heroHeadline, intro: s.heroIntro, africanMode: s.africanMode, africanCategories: s.africanCategories };
   } catch {
     return {};
   }

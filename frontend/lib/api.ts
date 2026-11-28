@@ -88,11 +88,16 @@ export const adminDeleteMessage = (token: string, id: string) =>
   adminApi(token).delete(`/api/admin/messages/${id}`).then((r) => r.data);
 
 // ── Admin: editable homepage text ────────────────────────────
-export interface SiteSettings { heroHeadline: string; heroIntro: string }
+export interface SiteSettings {
+  heroHeadline: string;
+  heroIntro: string;
+  africanMode: 'auto' | 'categories' | 'hidden';
+  africanCategories: string[];
+}
 export interface SiteSettingsResponse {
   settings: SiteSettings;
   defaults: SiteSettings;
-  limits: { heroHeadline: number; heroIntro: number };
+  limits: { heroHeadline: number; heroIntro: number; africanCategories: number };
 }
 
 export const adminFetchSettings = (token: string): Promise<SiteSettingsResponse> =>
