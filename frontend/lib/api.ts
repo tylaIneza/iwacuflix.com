@@ -105,3 +105,8 @@ export const adminFetchSettings = (token: string): Promise<SiteSettingsResponse>
 
 export const adminUpdateSettings = (token: string, data: SiteSettings): Promise<{ settings: SiteSettings }> =>
   adminApi(token).put('/api/admin/settings', data).then((r) => r.data);
+
+// ── Admin: Agasobanuye / Original (bulk) ─────────────────────
+export type ContentVersion = 'agasobanuye' | 'original' | null;
+export const adminSetVersion = (token: string, ids: string[], version: ContentVersion, translator?: string): Promise<{ updated: number }> =>
+  adminApi(token).put('/api/admin/content/version', { ids, version, translator }).then((r) => r.data);

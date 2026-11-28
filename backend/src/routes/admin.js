@@ -47,10 +47,11 @@ router.get('/stats', async (req, res) => {
 // List ALL content (including unpublished)
 router.get('/content', async (req, res) => {
   try {
-    const { type, search } = req.query;
+    const { type, search, version } = req.query;
     const items = await Content.findAll({
-      ...(type   && { type }),
-      ...(search && { search }),
+      ...(type    && { type }),
+      ...(search  && { search }),
+      ...(version && { version }),
     });
     res.json(items);
   } catch (err) {
@@ -74,6 +75,21 @@ router.post('/content', async (req, res) => {
 });
 
 // Update content
+// Bulk: mark many titles as Agasobanuye / Original (or clear). Must come before /content/:id.
+router.put('/content/version', async (req, res) => {
+  const { ids, version, translator } = req.body || {};
+  if (!Array.isArray(ids) || ids.length === 0) return res.status(400).json({ message: 'Select at least one title' });
+  if (ids.length > 500) return res.status(400).json({ message: 'Too many titles at once (max 500)' });
+  if (version !== 'agasobanuye' && version !== 'original' && version !== null)
+    return res.status(400).json({ message: 'Unknown version' });
+  try {
+    res.json({ updated: await Content.setVersionMany(ids.map(String), version, translator) });
+  } catch (err) {
+    console.error('Bulk version error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 router.put('/content/:id', async (req, res) => {
   try {
     const item = await Content.update(req.params.id, req.body);

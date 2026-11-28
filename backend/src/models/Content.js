@@ -7,6 +7,12 @@ function toApi(row) {
   return { _id: String(id), ...rest };
 }
 
+// 'agasobanuye' | 'original' | null (not set). Anything else → null.
+const normalizeVersion = (v) => (v === 'agasobanuye' || v === 'original' ? v : null);
+// Translator only makes sense for Agasobanuye titles.
+const normalizeTranslator = (version, t) =>
+  normalizeVersion(version) === 'agasobanuye' && typeof t === 'string' && t.trim() ? t.trim().slice(0, 100) : null;
+
 const Content = {
   // ── Queries ────────────────────────────────────────────
 
@@ -26,9 +32,16 @@ const Content = {
       sql += ' AND category LIKE ?';
       params.push(`%${filter.category}%`);
     }
+    // version: 'agasobanuye' | 'original' | 'unset' (not classified yet)
+    if (filter.version === 'agasobanuye' || filter.version === 'original') {
+      sql += ' AND version = ?';
+      params.push(filter.version);
+    } else if (filter.version === 'unset') {
+      sql += ' AND version IS NULL';
+    }
     if (filter.search) {
-      sql += ' AND (title LIKE ? OR description LIKE ? OR category LIKE ?)';
-      params.push(`%${filter.search}%`, `%${filter.search}%`, `%${filter.search}%`);
+      sql += ' AND (title LIKE ? OR description LIKE ? OR category LIKE ? OR translator LIKE ?)';
+      params.push(`%${filter.search}%`, `%${filter.search}%`, `%${filter.search}%`, `%${filter.search}%`);
     }
 
     sql += ' ORDER BY createdAt DESC';
@@ -50,9 +63,10 @@ const Content = {
   async create(data) {
     const { title, description, thumbnail, videoUrl, type, category, season, episode, isPublished } = data;
     const [result] = await db.query(
-      `INSERT INTO content (title, description, thumbnail, videoUrl, type, category, season, episode, isPublished)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title, description, thumbnail, videoUrl, type, category, season ?? null, episode ?? null, isPublished ? 1 : 0]
+      `INSERT INTO content (title, description, thumbnail, videoUrl, type, category, season, episode, isPublished, version, translator)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [title, description, thumbnail, videoUrl, type, category, season ?? null, episode ?? null, isPublished ? 1 : 0,
+       normalizeVersion(data.version), normalizeTranslator(data.version, data.translator)]
     );
     return this.findById(result.insertId);
   },
@@ -69,10 +83,29 @@ const Content = {
       }
     }
 
+    if (data.version !== undefined) {
+      fields.push('version = ?', 'translator = ?');
+      params.push(normalizeVersion(data.version), normalizeTranslator(data.version, data.translator));
+    }
+
     if (fields.length === 0) return this.findById(id);
     params.push(id);
     await db.query(`UPDATE content SET ${fields.join(', ')} WHERE id = ?`, params);
     return this.findById(id);
+  },
+
+  /** Set Agasobanuye / Original for many titles at once. Returns how many changed. */
+  async setVersionMany(ids, version, translator) {
+    const numeric = ids.map((x) => parseInt(x, 10)).filter((n) => Number.isInteger(n) && n > 0);
+    if (!numeric.length) return 0;
+    const v = normalizeVersion(version);
+    const t = typeof translator === 'string' && translator.trim() ? translator.trim().slice(0, 100) : null;
+    let sql, params;
+    if (v !== 'agasobanuye') { sql = 'UPDATE content SET version = ?, translator = NULL WHERE id IN (?)'; params = [v, numeric]; }
+    else if (t)              { sql = 'UPDATE content SET version = ?, translator = ? WHERE id IN (?)'; params = [v, t, numeric]; }
+    else                     { sql = 'UPDATE content SET version = ? WHERE id IN (?)'; params = [v, numeric]; }
+    const [result] = await db.query(sql, params);
+    return result.affectedRows;
   },
 
   async togglePublish(id) {

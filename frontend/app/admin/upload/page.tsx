@@ -1,7 +1,7 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { adminCreateContent, adminUploadThumbnail } from '@/lib/api';
+import { adminCreateContent, adminUploadThumbnail, adminFetchContent } from '@/lib/api';
 import { getToken } from '@/lib/auth';
 import { prepareThumbnail } from '@/lib/imageTools';
 import ThumbnailPreview, { UploadInfo } from '@/components/admin/ThumbnailPreview';
@@ -21,16 +21,27 @@ interface FormState {
   season: string;
   episode: string;
   isPublished: boolean;
+  version: '' | 'agasobanuye' | 'original';
+  translator: string;
 }
 
 const defaultForm: FormState = {
   title: '', description: '', thumbnail: '', videoUrl: '',
-  type: 'movie', category: 'Action', season: '1', episode: '1', isPublished: false,
+  type: 'movie', category: 'Action', season: '1', episode: '1', isPublished: false, version: '', translator: '',
 };
 
 export default function UploadPage() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Translator names already used, offered as suggestions.
+  const [translators, setTranslators] = useState<string[]>([]);
+  useEffect(() => {
+    adminFetchContent(getToken()!)
+      .then((rows: { translator?: string | null }[]) =>
+        setTranslators(Array.from(new Set(rows.map((r) => r.translator).filter((t): t is string => !!t))).sort()))
+      .catch(() => {});
+  }, []);
 
   const [form,           setForm]           = useState<FormState>(defaultForm);
   const [thumbPreview,   setThumbPreview]   = useState('');
@@ -69,6 +80,7 @@ export default function UploadPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.version) { setError('Choose a version: Agasobanuye or Worldwide.'); return; }
     setError('');
     setSubmitting(true);
 
@@ -80,6 +92,8 @@ export default function UploadPage() {
       type:        form.type,
       category:    form.category,
       isPublished: form.isPublished,
+      version:     form.version,
+      translator:  form.version === 'agasobanuye' ? form.translator.trim() : '',
     };
 
     if (form.type === 'series') {
@@ -184,6 +198,41 @@ export default function UploadPage() {
               />
             </Field>
           </div>
+        )}
+
+        {/* Version: Agasobanuye / Worldwide (required) */}
+        <Field label="Version" required>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {([
+              { v: 'agasobanuye', title: 'Agasobanuye', sub: 'Translated / narrated in Kinyarwanda' },
+              { v: 'original',    title: 'Worldwide',   sub: 'Original language, not translated' },
+            ] as const).map((o) => {
+              const on = form.version === o.v;
+              return (
+                <label key={o.v} className={`flex items-start gap-3 rounded-lg px-3 py-2.5 cursor-pointer border transition-colors ${
+                  on ? 'border-[#F5AE19]/60 bg-[#F5AE19]/[0.06]' : 'border-white/10 hover:border-white/25'
+                }`}>
+                  <input type="radio" name="version" value={o.v} checked={on}
+                    onChange={() => set('version', o.v)} className="mt-1 accent-[#F5AE19]" />
+                  <span>
+                    <span className={`block text-sm font-semibold ${on ? 'text-white' : 'text-[#A8ADB7]'}`}>{o.title}</span>
+                    <span className="block text-[11px] text-[#7d838f]">{o.sub}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </Field>
+        {form.version === 'agasobanuye' && (
+          <Field label="Translator (optional)">
+            <input
+              list="upload-translators" value={form.translator} maxLength={100}
+              onChange={(e) => set('translator', e.target.value)}
+              placeholder="e.g. Rocky"
+              className={inputCls}
+            />
+            <datalist id="upload-translators">{translators.map((t) => <option key={t} value={t} />)}</datalist>
+          </Field>
         )}
 
         {/* Thumbnail */}

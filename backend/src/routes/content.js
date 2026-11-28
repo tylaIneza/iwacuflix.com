@@ -6,13 +6,14 @@ const router = express.Router();
 // List all published content
 router.get('/', async (req, res) => {
   try {
-    const { type, category, search, limit } = req.query;
+    const { type, category, search, limit, version } = req.query;
     const items = await Content.findAll({
       isPublished: true,
       ...(type     && { type }),
       ...(category && { category }),
       ...(search   && { search }),
       ...(limit    && { limit }),
+      ...(version  && { version }),
     });
     res.json(items);
   } catch (err) {

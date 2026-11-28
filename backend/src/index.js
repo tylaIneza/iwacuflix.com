@@ -71,13 +71,17 @@ async function bootstrap() {
       season      SMALLINT     NULL,
       episode     SMALLINT     NULL,
       isPublished TINYINT(1)   NOT NULL DEFAULT 0,
+      version     ENUM('original','agasobanuye') NULL DEFAULT NULL,
+      translator  VARCHAR(100) NULL DEFAULT NULL,
       createdAt   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
       updatedAt   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       INDEX idx_published (isPublished),
       INDEX idx_type      (type),
-      INDEX idx_category  (category)
+      INDEX idx_category  (category),
+      INDEX idx_version   (version)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  // Existing databases: add version/translator with  npm run migrate:version
   await db.query(`
     CREATE TABLE IF NOT EXISTS messages (
       id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
