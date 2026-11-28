@@ -110,3 +110,18 @@ export const adminUpdateSettings = (token: string, data: SiteSettings): Promise<
 export type ContentVersion = 'agasobanuye' | 'original' | null;
 export const adminSetVersion = (token: string, ids: string[], version: ContentVersion, translator?: string): Promise<{ updated: number }> =>
   adminApi(token).put('/api/admin/content/version', { ids, version, translator }).then((r) => r.data);
+
+// ── Admin: Classics (archive.org, public domain) ─────────────
+export interface ClassicHit { identifier: string; title: string; year: number | null; downloads: number; thumb: string; added: boolean }
+export interface ClassicDetails {
+  identifier: string; title: string; year: number | null; description: string; licenseurl: string | null; publicDomain: boolean;
+  runtime: string | null; thumbnail: string; thumbnailIsSmall: boolean; page: string;
+  video: { url: string; format: string; sizeMB: number | null; width: number | null; height: number | null } | null;
+}
+export const adminClassicsSearch = (token: string, q: string, page: number, sort: 'popular' | 'oldest' | 'newest'):
+  Promise<{ total: number; page: number; pageSize: number; items: ClassicHit[] }> =>
+  adminApi(token).get('/api/admin/classics/search', { params: { q, page, sort } }).then((r) => r.data);
+export const adminClassicDetails = (token: string, id: string): Promise<ClassicDetails> =>
+  adminApi(token).get('/api/admin/classics/item', { params: { id } }).then((r) => r.data);
+export const adminClassicImport = (token: string, identifier: string, category: string) =>
+  adminApi(token).post('/api/admin/classics/import', { identifier, category }).then((r) => r.data);
